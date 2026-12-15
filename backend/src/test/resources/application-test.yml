@@ -1,0 +1,20 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:acjm;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+acjm:
+  security:
+    jwt-secret: test-secret-0123456789abcdef0123456789abcdef
+    login-max-attempts: 3
+    public-form-max-per-window: 50
+  storage:
+    directory: ${java.io.tmpdir}/acjm-test-uploads
+  bootstrap:
+    admin-email: admin@test.ml
+    admin-password: AdminPass2026!
+    demo-data: false

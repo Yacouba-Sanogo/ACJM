@@ -1,0 +1,114 @@
+<a class="skip-link" href="#contenu">Aller au contenu principal</a>
+
+<div class="topbar">
+  <div class="container topbar__inner">
+    <div class="topbar__contacts">
+      @if (settings.get('contact.email'); as email) {
+        <a [href]="'mailto:' + email"><app-icon name="mail" [size]="15" /> {{ email }}</a>
+      }
+      @if (settings.get('contact.phone'); as phone) {
+        <a [href]="'tel:' + phone.replaceAll(' ', '')"><app-icon name="phone" [size]="15" /> {{ phone }}</a>
+      }
+      <span><app-icon name="map-pin" [size]="15" /> {{ settings.get('contact.address', 'Bamako, Mali') }}</span>
+    </div>
+    <div class="topbar__socials">
+      @for (s of socials(); track s.key) {
+        <a [href]="s.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="s.label"><app-icon [name]="s.key" [size]="16" /></a>
+      }
+    </div>
+  </div>
+</div>
+
+<header class="header" [class.header--scrolled]="scrolled()">
+  <div class="container header__inner">
+    <a routerLink="/" class="brand" aria-label="ACJM — retour à l'accueil">
+      <img src="assets/img/logo-acjm.png" alt="" width="56" height="56" class="brand__logo" />
+      <span class="brand__text">
+        <span class="brand__name">ACJM</span>
+        <span class="brand__full">Association pour le Changement de Comportements de la Jeunesse Malienne</span>
+      </span>
+    </a>
+
+    <nav class="nav" [class.nav--open]="menuOpen()" id="menu-principal" aria-label="Navigation principale">
+      <ul class="nav__list">
+        @for (item of nav; track item.link) {
+          <li>
+            <a [routerLink]="item.link" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: !!item.exact }" class="nav__link">{{ item.label }}</a>
+          </li>
+        }
+      </ul>
+      <a routerLink="/adhesion" class="btn btn--primary nav__cta">Devenir membre</a>
+    </nav>
+
+    <button type="button" class="burger" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-controls="menu-principal"
+            [attr.aria-label]="menuOpen() ? 'Fermer le menu' : 'Ouvrir le menu'">
+      <app-icon [name]="menuOpen() ? 'x' : 'menu'" [size]="26" />
+    </button>
+  </div>
+</header>
+@if (menuOpen()) {
+  <div class="nav-backdrop" (click)="menuOpen.set(false)"></div>
+}
+
+<main id="contenu" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <div class="flag-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
+  <div class="container footer__grid">
+    <div class="footer__brand">
+      <img src="assets/img/logo-acjm.png" alt="Logo de l'ACJM" width="84" height="84" loading="lazy" />
+      <p class="footer__name">Association pour le Changement de Comportements de la Jeunesse Malienne</p>
+      <p class="footer__slogan">{{ settings.get('site.slogan', 'Ensemble pour un changement positif des comportements') }}</p>
+    </div>
+    <div>
+      <h2 class="footer__title">Liens rapides</h2>
+      <ul class="footer__links">
+        <li><a routerLink="/a-propos">À propos</a></li>
+        <li><a routerLink="/projets">Nos projets</a></li>
+        <li><a routerLink="/activites">Agenda des activités</a></li>
+        <li><a routerLink="/actualites">Actualités</a></li>
+        <li><a routerLink="/galerie">Galerie</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="footer__title">S'engager</h2>
+      <ul class="footer__links">
+        <li><a routerLink="/adhesion">Devenir membre</a></li>
+        <li><a routerLink="/partenaires">Nos partenaires</a></li>
+        <li><a routerLink="/contact">Nous contacter</a></li>
+        <li><a routerLink="/missions">Nos missions</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="footer__title">Contact</h2>
+      <ul class="footer__contact">
+        @if (settings.get('contact.email'); as email) {
+          <li><app-icon name="mail" [size]="17" /><a [href]="'mailto:' + email">{{ email }}</a></li>
+        }
+        @if (settings.get('contact.phone'); as phone) {
+          <li><app-icon name="phone" [size]="17" /><a [href]="'tel:' + phone.replaceAll(' ', '')">{{ phone }}</a></li>
+        }
+        <li><app-icon name="map-pin" [size]="17" /><span>{{ settings.get('contact.address', 'Bamako, Mali') }}</span></li>
+      </ul>
+      @if (socials().length) {
+        <div class="footer__socials">
+          @for (s of socials(); track s.key) {
+            <a [href]="s.url" target="_blank" rel="noopener noreferrer" [attr.aria-label]="s.label"><app-icon [name]="s.key" [size]="18" /></a>
+          }
+        </div>
+      }
+    </div>
+  </div>
+  <div class="footer__bottom">
+    <div class="container footer__bottom-inner">
+      <p>© {{ year }} ACJM — Association créée le 5 septembre 2011. Tous droits réservés.</p>
+      <p class="footer__legal">
+        <a routerLink="/mentions-legales">Mentions légales</a>
+        <a routerLink="/confidentialite">Confidentialité</a>
+        <a routerLink="/admin">Espace administration</a>
+      </p>
+    </div>
+  </div>
+</footer>

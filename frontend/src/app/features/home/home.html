@@ -1,0 +1,252 @@
+<!-- ===================== HERO ===================== -->
+<section class="hero">
+  <div class="hero__bg" aria-hidden="true">
+    <span class="hero__orb hero__orb--1"></span>
+    <span class="hero__orb hero__orb--2"></span>
+    <span class="hero__dots"></span>
+  </div>
+  <div class="container hero__inner">
+    <div class="hero__content reveal">
+      <p class="eyebrow eyebrow--light">Depuis le 5 septembre 2011</p>
+      <h1 class="hero__title">
+        <span class="hero__acronym">ACJM</span>
+        Ensemble pour un <mark>changement positif</mark> des comportements&nbsp;!
+      </h1>
+      <p class="hero__text">{{ settings.get('site.tagline', "Agir aujourd'hui pour une jeunesse responsable, une société plus forte et un Mali meilleur.") }}</p>
+      <div class="hero__actions">
+        <a routerLink="/a-propos" class="btn btn--accent btn--lg">Découvrir l'association <app-icon name="arrow-right" [size]="18" /></a>
+        <a routerLink="/projets" class="btn btn--outline-light btn--lg">Nos projets</a>
+      </div>
+    </div>
+
+    <div class="hero__visual reveal reveal-2">
+      @if (heroImage()) {
+        <figure class="hero__photo">
+          <img [src]="heroImage() | mediaUrl" alt="Jeunes engagés avec l'ACJM" fetchpriority="high" />
+        </figure>
+      } @else {
+        <div class="hero__emblem">
+          <span class="hero__ring hero__ring--1" aria-hidden="true"></span>
+          <span class="hero__ring hero__ring--2" aria-hidden="true"></span>
+          <img src="assets/img/logo-acjm.png" alt="Logo de l'ACJM" width="320" height="320" fetchpriority="high" />
+        </div>
+      }
+      <div class="hero__float hero__float--a">
+        <app-icon name="calendar" [size]="20" />
+        <div><strong>{{ years() }}+ ans</strong><span>au service de la jeunesse</span></div>
+      </div>
+      <div class="hero__float hero__float--b">
+        <app-icon name="heart" [size]="20" />
+        <div><strong>Jeunes, femmes</strong><span>et enfants au cœur</span></div>
+      </div>
+    </div>
+  </div>
+  <svg class="hero__wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 60 C 240 10, 480 100, 720 55 S 1200 20, 1440 60 L1440 90 L0 90 Z" fill="#f7f9f6" />
+  </svg>
+</section>
+
+<!-- ===================== CHIFFRES CLÉS ===================== -->
+<section class="container keyfacts" aria-label="L'ACJM en bref">
+  <div class="keyfact">
+    <span class="keyfact__icon keyfact__icon--green"><app-icon name="calendar" [size]="26" /></span>
+    <div><strong>Depuis {{ settings.foundedYear() }}</strong><p>Plus de {{ years() }} ans d'engagement pour la jeunesse malienne.</p></div>
+  </div>
+  @if (settings.get('stats.members'); as members) {
+    <div class="keyfact">
+      <span class="keyfact__icon keyfact__icon--yellow"><app-icon name="users" [size]="26" /></span>
+      <div><strong>{{ members }} membres</strong><p>Une mobilisation croissante des jeunes maliens.</p></div>
+    </div>
+  } @else {
+    <div class="keyfact">
+      <span class="keyfact__icon keyfact__icon--yellow"><app-icon name="users" [size]="26" /></span>
+      <div><strong>Une communauté</strong><p>Des jeunes volontaires mobilisés partout au Mali.</p></div>
+    </div>
+  }
+  <div class="keyfact">
+    <span class="keyfact__icon keyfact__icon--red"><app-icon name="handshake" [size]="26" /></span>
+    <div><strong>Nos missions</strong><p>Changement de comportements, autonomisation, égalité.</p></div>
+  </div>
+  <div class="keyfact">
+    <span class="keyfact__icon keyfact__icon--green"><app-icon name="leaf" [size]="26" /></span>
+    <div><strong>Nos actions</strong><p>Sensibilisation, formation, insertion et engagement communautaire.</p></div>
+  </div>
+</section>
+
+<!-- ===================== À PROPOS ===================== -->
+<section class="section">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">Qui sommes-nous ?</p>
+      <h2>Une association au service de la jeunesse malienne</h2>
+      <p class="lead">
+        L'Association pour le Changement de Comportements de la Jeunesse Malienne (ACJM) a été créée le 5 septembre 2011.
+      </p>
+      <p>{{ settings.get('site.mission', "Sa mission est de contribuer à la prise de conscience et à l'amélioration des conditions socio-économiques des jeunes en général, et des jeunes femmes et des enfants en particulier, afin de favoriser un meilleur changement de comportements.") }}</p>
+      @if (settings.values().length) {
+        <ul class="values-list">
+          @for (v of settings.values(); track v) {
+            <li><app-icon name="check" [size]="16" /> {{ v }}</li>
+          }
+        </ul>
+      }
+      <a routerLink="/a-propos" class="btn btn--primary mt-1">En savoir plus <app-icon name="arrow-right" [size]="18" /></a>
+    </div>
+    <div class="about-visual">
+      <div class="about-visual__card about-visual__card--main">
+        <app-icon name="target" [size]="34" />
+        <h3>Notre vision</h3>
+        <p>{{ settings.get('site.vision', 'Une jeunesse malienne consciente, responsable et actrice du développement de son pays.') }}</p>
+      </div>
+      <div class="about-visual__card about-visual__card--accent">
+        <span class="about-visual__year">2011</span>
+        <p>Année de création de l'ACJM, à Bamako.</p>
+      </div>
+      <div class="about-visual__card about-visual__card--soft">
+        <app-icon name="users" [size]="26" />
+        <p><strong>Jeunes, jeunes femmes et enfants</strong> : nos publics prioritaires.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MISSIONS ===================== -->
+<section class="section section--white">
+  <div class="container">
+    <div class="section__head section__head--center">
+      <p class="eyebrow">Nos axes d'intervention</p>
+      <h2>Nos missions</h2>
+      <p>Quatre domaines d'action complémentaires pour accompagner durablement la jeunesse.</p>
+    </div>
+    @if (data(); as d) {
+      <div class="grid grid--4">
+        @for (m of d.missions; track m.id; let i = $index) {
+          <article class="mission-card" [class]="'mission-card mission-card--' + (i % 4)">
+            <span class="mission-card__icon"><app-icon [name]="m.icon || 'heart'" [size]="28" /></span>
+            <h3>{{ m.title }}</h3>
+            <p>{{ m.summary }}</p>
+          </article>
+        }
+      </div>
+      <div class="text-center mt-2"><a routerLink="/missions" class="link-arrow">Découvrir nos missions en détail <app-icon name="arrow-right" [size]="16" /></a></div>
+    } @else if (!error()) {
+      <app-skeleton-cards [count]="4" />
+    }
+  </div>
+</section>
+
+<!-- ===================== PROJETS ===================== -->
+<section class="section">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <p class="eyebrow">Sur le terrain</p>
+        <h2>Nos projets et activités</h2>
+        <p>Des initiatives concrètes pour un Mali meilleur, portées par et pour les jeunes.</p>
+      </div>
+      <a routerLink="/projets" class="btn btn--outline">Voir tous nos projets <app-icon name="arrow-right" [size]="18" /></a>
+    </div>
+    @if (error()) {
+      <app-empty-state icon="alert" title="Contenu momentanément indisponible" text="Nous n'avons pas pu charger les projets. Veuillez réessayer.">
+        <button type="button" class="btn btn--primary btn--sm mt-1" (click)="load()">Réessayer</button>
+      </app-empty-state>
+    } @else if (data(); as d) {
+      @if (d.projects.length) {
+        <div class="grid grid--4">
+          @for (p of d.projects; track p.id) {
+            <app-project-card [project]="p" />
+          }
+        </div>
+      } @else {
+        <app-empty-state icon="folder" title="Les projets seront bientôt publiés" text="Revenez prochainement pour découvrir nos actions." />
+      }
+    } @else {
+      <app-skeleton-cards [count]="4" />
+    }
+  </div>
+</section>
+
+<!-- ===================== APPEL À L'ACTION ===================== -->
+<section class="cta-band">
+  <div class="container cta-band__inner">
+    <div>
+      <h2>Rejoignez le mouvement pour une jeunesse responsable</h2>
+      <p>Bénévole, membre ou partenaire : chaque engagement compte pour faire avancer nos actions.</p>
+    </div>
+    <div class="cta-band__actions">
+      <a routerLink="/adhesion" class="btn btn--accent btn--lg">Devenir membre <app-icon name="user-plus" [size]="18" /></a>
+      <a routerLink="/contact" class="btn btn--outline-light btn--lg">Nous contacter</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ACTUALITÉS & AGENDA ===================== -->
+<section class="section">
+  <div class="container news-agenda">
+    <div>
+      <div class="section__head">
+        <div>
+          <p class="eyebrow">Actualités</p>
+          <h2>Dernières nouvelles</h2>
+        </div>
+        <a routerLink="/actualites" class="link-arrow">Toutes les actualités <app-icon name="arrow-right" [size]="16" /></a>
+      </div>
+      @if (data(); as d) {
+        @if (d.articles.length) {
+          <div class="grid grid--2-tight">
+            @for (a of d.articles.slice(0, 2); track a.id) {
+              <app-article-card [article]="a" />
+            }
+          </div>
+        } @else {
+          <app-empty-state icon="newspaper" title="Aucune actualité pour le moment" />
+        }
+      } @else if (!error()) {
+        <app-skeleton-cards [count]="2" />
+      }
+    </div>
+    <aside>
+      <div class="section__head">
+        <div>
+          <p class="eyebrow">Agenda</p>
+          <h2>À venir</h2>
+        </div>
+      </div>
+      @if (data(); as d) {
+        @if (d.upcomingActivities.length) {
+          <div class="stack">
+            @for (a of d.upcomingActivities; track a.id) {
+              <app-activity-item [activity]="a" />
+            }
+          </div>
+        } @else {
+          <app-empty-state icon="calendar" title="Pas d'activité programmée" text="Consultez nos activités passées dans l'agenda." />
+        }
+        <a routerLink="/activites" class="btn btn--ghost btn--block mt-1">Voir l'agenda complet</a>
+      }
+    </aside>
+  </div>
+</section>
+
+<!-- ===================== PARTENAIRES ===================== -->
+@if (data()?.partners?.length) {
+  <section class="section section--white section--tight">
+    <div class="container">
+      <div class="section__head section__head--center">
+        <p class="eyebrow">Ils nous accompagnent</p>
+        <h2>Nos partenaires</h2>
+      </div>
+      <div class="partners-strip">
+        @for (p of data()!.partners; track p.id) {
+          <a class="partners-strip__item" [attr.href]="p.websiteUrl || null" target="_blank" rel="noopener noreferrer" [title]="p.name">
+            @if (p.logo) {
+              <img [src]="p.logo.url | mediaUrl" [alt]="p.logo.altText || p.name" loading="lazy" />
+            } @else {
+              <span>{{ p.name }}</span>
+            }
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+}

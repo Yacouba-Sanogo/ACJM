@@ -1,0 +1,11 @@
+# Profil de développement local (docker compose ou PostgreSQL local)
+acjm:
+  security:
+    jwt-secret: ${ACJM_JWT_SECRET:dev-only-secret-change-me-0123456789abcdef}
+  bootstrap:
+    admin-email: ${ACJM_ADMIN_EMAIL:admin@acjm.local}
+    admin-password: ${ACJM_ADMIN_PASSWORD:ChangezMoi2026!}
+    demo-data: ${ACJM_DEMO_DATA:true}
+logging:
+  level:
+    org.acjm: DEBUG

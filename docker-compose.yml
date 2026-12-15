@@ -1,0 +1,47 @@
+# Environnement local complet : PostgreSQL + API + site web
+#   cp .env.example .env   (puis adaptez les valeurs)
+#   docker compose up --build
+#   Site : http://localhost:8081   ·   Back-office : http://localhost:8081/admin
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: acjm
+      POSTGRES_USER: acjm
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-acjm}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U acjm -d acjm"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/acjm
+      DATABASE_USERNAME: acjm
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-acjm}
+      ACJM_JWT_SECRET: ${ACJM_JWT_SECRET:?Définissez ACJM_JWT_SECRET dans .env}
+      ACJM_ADMIN_EMAIL: ${ACJM_ADMIN_EMAIL:-}
+      ACJM_ADMIN_PASSWORD: ${ACJM_ADMIN_PASSWORD:-}
+      ACJM_ADMIN_NAME: ${ACJM_ADMIN_NAME:-Administrateur ACJM}
+      ACJM_DEMO_DATA: ${ACJM_DEMO_DATA:-false}
+      PUBLIC_SITE_URL: http://localhost:8081
+      CORS_ALLOWED_ORIGINS: http://localhost:8081
+    volumes:
+      - uploads:/var/data/uploads
+
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "8081:80"
+
+volumes:
+  pgdata:
+  uploads:
