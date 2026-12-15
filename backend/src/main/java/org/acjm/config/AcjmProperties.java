@@ -16,7 +16,11 @@ public record AcjmProperties(
 
     public record Cors(List<String> allowedOrigins) {}
 
-    public record Storage(String directory, long maxImageBytes, long maxVideoBytes) {}
+    public record Storage(String type, String directory, long maxImageBytes, long maxVideoBytes) {
+        public boolean inDatabase() {
+            return type == null || type.isBlank() || "database".equalsIgnoreCase(type.trim());
+        }
+    }
 
     public record Bootstrap(String adminEmail, String adminPassword, String adminName, boolean demoData) {}
 }

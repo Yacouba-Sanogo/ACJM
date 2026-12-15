@@ -4,10 +4,10 @@
 # (postgres://avnadmin:…@…aivencloud.com:…/defaultdb?sslmode=require).
 # Render demandera à la création : DATABASE_URL (l'URI Aiven), ACJM_ADMIN_EMAIL, ACJM_ADMIN_PASSWORD.
 #
-# Limites de l'offre gratuite (test / démonstration) :
-#  - l'API s'endort après 15 min sans visite (premier chargement ≈ 1 min) ;
-#  - pas de disque persistant : les médias téléversés sont perdus à chaque redémarrage.
-# Pour la production : passez acjm-api en « starter » et décommentez le bloc « disk ».
+# Les photos et fichiers téléversés sont enregistrés dans la base Aiven (STORAGE_TYPE=database) :
+# ils sont conservés malgré l'absence de disque persistant sur l'offre gratuite.
+# Limite de l'offre gratuite : l'API s'endort après 15 min sans visite (premier chargement ≈ 1 min).
+# Pour la production : passez acjm-api en « starter » (toujours actif).
 
 services:
   - type: web
@@ -18,17 +18,13 @@ services:
     plan: free
     region: frankfurt
     healthCheckPath: /actuator/health
-    # disk:                      # offre payante uniquement
-    #   name: acjm-uploads
-    #   mountPath: /var/data/uploads
-    #   sizeGB: 5
     envVars:
       - key: DATABASE_URL
         sync: false
       - key: ACJM_JWT_SECRET
         generateValue: true
-      - key: STORAGE_DIR
-        value: /var/data/uploads
+      - key: STORAGE_TYPE
+        value: database
       - key: DB_POOL_SIZE
         value: "3"
       - key: ACJM_DEMO_DATA

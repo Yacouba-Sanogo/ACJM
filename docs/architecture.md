@@ -5,7 +5,7 @@
 ```
 Navigateur ──► Site Angular (statique) ──HTTPS/JSON──► API Spring Boot ──► PostgreSQL
                                                          │
-                                                         └──► Stockage des médias (disque)
+                                                         └──► Médias : table media_files (ou disque, au choix)
 ```
 
 - Le site Angular est une application monopage servie en fichiers statiques. L'URL de l'API est lue à l'exécution dans `config.js`.
@@ -20,7 +20,7 @@ Navigateur ──► Site Angular (statique) ──HTTPS/JSON──► API Sprin
 | `security` | Configuration Spring Security, filtre JWT, utilisateur courant |
 | `user` | Comptes, rôles, authentification, changement de mot de passe, amorçage du premier administrateur |
 | `content` | Articles, projets, activités (cycle brouillon/publié/archivé), missions, partenaires, catégories, sitemap |
-| `media` | Téléversement (vérification de la signature des fichiers), vidéos externes, galerie |
+| `media` | Téléversement (vérification de la signature des fichiers), stockage en base (`media_files`) ou sur disque, vidéos externes, galerie |
 | `contact` | Formulaire de contact et traitement des messages |
 | `membership` | Demandes d'adhésion, décisions, historique |
 | `settings` | Paramètres du site (publics ou internes) |
@@ -71,4 +71,4 @@ Choix notables : composants autonomes et signaux, détection de changements sans
 
 ## Modèle de données (résumé)
 
-`users` ⇄ `roles` · `articles` → `categories` · `activities` → `projects` · contenus ⇄ `media` (couverture + galeries ordonnées) · `partners` → `media` (logo) · `missions` · `contact_messages` · `membership_requests` → `membership_request_events` · `site_settings` · `audit_logs`.
+`users` ⇄ `roles` · `articles` → `categories` · `activities` → `projects` · contenus ⇄ `media` (couverture + galeries ordonnées) · `media` → `media_files` (contenu binaire) · `partners` → `media` (logo) · `missions` · `contact_messages` · `membership_requests` → `membership_request_events` · `site_settings` · `audit_logs`.

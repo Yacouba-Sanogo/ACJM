@@ -70,7 +70,8 @@ cd frontend && npx ng test --watch=false   # tests Angular (Vitest)
 | `ACJM_ADMIN_EMAIL` / `ACJM_ADMIN_PASSWORD` / `ACJM_ADMIN_NAME` | Premier administrateur, créé au démarrage s'il n'en existe aucun | — |
 | `CORS_ALLOWED_ORIGINS` | Origines autorisées, séparées par des virgules (motifs acceptés : `https://acjm-web-*.onrender.com`) | `http://localhost:4200` |
 | `PUBLIC_SITE_URL` | URL publique du site (sitemap, liens) | `http://localhost:4200` |
-| `STORAGE_DIR` | Dossier de stockage des fichiers téléversés | `./data/uploads` |
+| `STORAGE_TYPE` | Où enregistrer les médias : `database` (dans PostgreSQL) ou `filesystem` (dossier) | `database` |
+| `STORAGE_DIR` | Dossier des médias, si `STORAGE_TYPE=filesystem` | `./data/uploads` |
 | `ACJM_DEMO_DATA` | Charger des contenus de démonstration | `false` |
 | `API_DOCS_ENABLED` | Exposer la documentation OpenAPI | `true` |
 | `DB_POOL_SIZE` | Connexions simultanées à la base | `5` |
@@ -92,8 +93,8 @@ Le fichier `render.yaml` est configuré pour l'offre gratuite de Render (test / 
 En résumé : créer une base gratuite sur Aiven → **New → Blueprint** dans Render avec ce dépôt →
 saisir l'URI Aiven et le compte administrateur → se connecter sur `/admin` et changer le mot de passe.
 
-> Offre gratuite : l'API s'endort après 15 min d'inactivité et **les médias téléversés ne sont pas conservés**
-> entre deux redémarrages. Pour la production, passez l'API en offre Starter avec un disque (voir le guide).
+> Les photos et fichiers téléversés sont enregistrés **dans la base PostgreSQL** : ils sont conservés même
+> sans disque persistant. Offre gratuite : l'API s'endort après 15 min d'inactivité (voir le guide).
 
 ---
 

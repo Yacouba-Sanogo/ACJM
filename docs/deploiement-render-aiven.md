@@ -15,6 +15,8 @@ et que Render ait accès au dépôt GitHub `yacouba-sanogo/acjm`.
    ⚠️ Cette adresse contient le mot de passe de la base : ne la publiez nulle part (ni dans GitHub, ni par message).
 
 > Les tables sont créées automatiquement au premier démarrage de l'API : rien d'autre à faire sur Aiven.
+> Les **photos et fichiers téléversés sont eux aussi enregistrés dans cette base** : ils sont conservés
+> même quand Render redémarre le serveur.
 
 ## Étape 2 — Serveur et site sur Render
 
@@ -53,11 +55,12 @@ Contrôle : `https://<adresse-api>/actuator/health` doit afficher `{"status":"UP
 | Limite | Conséquence | Solution pour la production |
 |---|---|---|
 | L'API s'endort après 15 min sans visite | Le premier chargement prend environ 1 minute | Offre Render **Starter** |
-| Pas de disque persistant | Les **photos téléversées disparaissent** à chaque redémarrage ou redéploiement | Offre Starter + disque (décommenter `disk` dans `render.yaml`) |
-| Base Aiven gratuite (taille et performances limitées) | Suffisant pour un test | Offre Aiven payante, sauvegardes automatiques |
+| Espace de la base Aiven gratuite limité (vérifiez le quota affiché dans la console Aiven) | Les photos occupent de la place dans la base | Compresser les photos avant envoi (moins de 1 Mo suffit pour le web), publier les vidéos sur YouTube et les ajouter par lien ; ou passer à une offre Aiven payante |
+
+L'espace utilisé est visible dans la console Aiven (onglet **Metrics**).
 
 Pour passer en production : dans `render.yaml`, remplacez `plan: free` par `plan: starter` pour `acjm-api`,
-décommentez le bloc `disk`, puis resynchronisez le Blueprint dans Render.
+puis resynchronisez le Blueprint dans Render. Les photos restant dans la base, aucun disque n'est nécessaire.
 
 ## Domaine personnalisé (ex. www.acjm.ml)
 

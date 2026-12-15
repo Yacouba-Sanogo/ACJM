@@ -239,9 +239,15 @@ class ApiIntegrationTest {
                         .header("Authorization", "Bearer " + adminToken))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
         String url = read(res).get("url").asText();
-        mvc.perform(get(url)).andExpect(status().isOk()).andExpect(header().string("Content-Type", "image/png"));
+        mvc.perform(get(url)).andExpect(status().isOk()).andExpect(header().string("Content-Type", "image/png"))
+                .andExpect(content().bytes(png));
         mvc.perform(get("/api/v1/public/gallery")).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").value(1));
         mvc.perform(get("/api/v1/public/media/files/../../etc/passwd")).andExpect(status().is4xxClientError());
         mvc.perform(get("/api/v1/public/media/files/" + UUID.randomUUID() + ".png")).andExpect(status().isNotFound());
+
+        // Suppression : le fichier stocké en base disparaît avec le média
+        String id = read(res).get("id").asText();
+        mvc.perform(delete("/api/v1/admin/media/" + id).header("Authorization", "Bearer " + adminToken)).andExpect(status().isNoContent());
+        mvc.perform(get(url)).andExpect(status().isNotFound());
     }
 }

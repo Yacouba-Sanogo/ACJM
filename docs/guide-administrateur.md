@@ -43,6 +43,8 @@ Une **activité** demande une date (elle apparaît dans « À venir » puis dans
 ## 4. Médiathèque
 
 - Formats acceptés : JPG, PNG, WebP, GIF (8 Mo max.), MP4, WebM (25 Mo max.), PDF.
+- Les fichiers sont enregistrés dans la base de données : pensez à **réduire la taille des photos** avant l'envoi
+  (une photo de moins de 1 Mo suffit pour le web) et préférez **YouTube** pour les vidéos (ajout par lien).
 - Le **texte alternatif est obligatoire** pour les images : décrivez ce que montre la photo (accessibilité, référencement).
 - Cochez « Afficher dans la galerie publique » pour qu'une photo apparaisse dans la page Galerie.
 - Vidéos YouTube, Vimeo ou Facebook : utilisez « Ajouter une vidéo en ligne » avec le lien de la vidéo.

@@ -66,6 +66,8 @@ acjm:
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
   storage:
+    # database : fichiers enregistrés dans PostgreSQL (aucun disque nécessaire) · filesystem : dossier STORAGE_DIR
+    type: ${STORAGE_TYPE:database}
     directory: ${STORAGE_DIR:./data/uploads}
     max-image-bytes: 8388608     # 8 Mo
     max-video-bytes: 26214400    # 25 Mo
