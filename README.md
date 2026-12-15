@@ -68,11 +68,12 @@ cd frontend && npx ng test --watch=false   # tests Angular (Vitest)
 | `ACJM_JWT_SECRET` | **Obligatoire en production.** Secret de signature, ≥ 32 caractères aléatoires | — |
 | `ACJM_JWT_EXPIRATION_MINUTES` | Durée d'une session | `480` |
 | `ACJM_ADMIN_EMAIL` / `ACJM_ADMIN_PASSWORD` / `ACJM_ADMIN_NAME` | Premier administrateur, créé au démarrage s'il n'en existe aucun | — |
-| `CORS_ALLOWED_ORIGINS` | Origines autorisées (séparées par des virgules) | `http://localhost:4200` |
+| `CORS_ALLOWED_ORIGINS` | Origines autorisées, séparées par des virgules (motifs acceptés : `https://acjm-web-*.onrender.com`) | `http://localhost:4200` |
 | `PUBLIC_SITE_URL` | URL publique du site (sitemap, liens) | `http://localhost:4200` |
 | `STORAGE_DIR` | Dossier de stockage des fichiers téléversés | `./data/uploads` |
 | `ACJM_DEMO_DATA` | Charger des contenus de démonstration | `false` |
 | `API_DOCS_ENABLED` | Exposer la documentation OpenAPI | `true` |
+| `DB_POOL_SIZE` | Connexions simultanées à la base | `5` |
 | `PORT` | Port HTTP | `8080` |
 
 Côté site web, l'URL de l'API est lue à l'exécution dans `config.js` (`window.ACJM_CONFIG.apiUrl`) : le même build fonctionne dans tous les environnements.
@@ -81,19 +82,18 @@ Côté site web, l'URL de l'API est lue à l'exécution dans `config.js` (`windo
 
 ---
 
-## Déploiement sur Render
+## Déploiement (Render + Aiven)
 
-1. Dans Render : **New → Blueprint**, puis sélectionnez ce dépôt. Le fichier `render.yaml` crée :
-   - la base PostgreSQL `acjm-db` ;
-   - l'API `acjm-api` (Docker) avec un disque persistant pour les médias ;
-   - le site statique `acjm-web`.
-2. Renseignez les valeurs demandées :
-   - `acjm-api` → `ACJM_ADMIN_EMAIL`, `ACJM_ADMIN_PASSWORD` (mot de passe fort), `PUBLIC_SITE_URL` et `CORS_ALLOWED_ORIGINS` = URL du site (ex. `https://acjm-web.onrender.com`) ;
-   - `acjm-web` → `ACJM_API_URL` = URL de l'API (ex. `https://acjm-api.onrender.com`).
-3. Après le premier déploiement, connectez-vous sur `/admin`, **changez le mot de passe** (Mon profil), puis complétez les **Paramètres du site** (coordonnées officielles, réseaux sociaux, image d'accueil).
-4. Domaine personnalisé : ajoutez-le au site statique dans Render, puis mettez à jour `PUBLIC_SITE_URL` et `CORS_ALLOWED_ORIGINS`.
+Le site est prévu pour **Render** (serveur et site) avec une base **PostgreSQL chez Aiven**.
+Le fichier `render.yaml` est configuré pour l'offre gratuite de Render (test / démonstration).
 
-> Le disque persistant (médias téléversés) nécessite une offre Render payante pour l'API. Prévoyez des sauvegardes régulières de la base (offre PostgreSQL payante) et du disque.
+👉 Suivez le guide pas à pas : **[docs/deploiement-render-aiven.md](docs/deploiement-render-aiven.md)**.
+
+En résumé : créer une base gratuite sur Aiven → **New → Blueprint** dans Render avec ce dépôt →
+saisir l'URI Aiven et le compte administrateur → se connecter sur `/admin` et changer le mot de passe.
+
+> Offre gratuite : l'API s'endort après 15 min d'inactivité et **les médias téléversés ne sont pas conservés**
+> entre deux redémarrages. Pour la production, passez l'API en offre Starter avec un disque (voir le guide).
 
 ---
 
@@ -113,6 +113,7 @@ Les contenus de démonstration (`ACJM_DEMO_DATA`) ne doivent pas être activés 
 
 ## Documentation
 
+- [Déploiement Render + Aiven](docs/deploiement-render-aiven.md) : mise en ligne pas à pas ;
 - [Guide administrateur](docs/guide-administrateur.md) : utilisation du back-office au quotidien ;
 - [Architecture technique](docs/architecture.md) : structure du code, API, sécurité, données.
 

@@ -1,11 +1,13 @@
-# Blueprint Render : base PostgreSQL + API Spring Boot (Docker) + site Angular (statique).
-# Valeurs marquées sync: false à saisir dans le tableau de bord Render lors de la création.
-databases:
-  - name: acjm-db
-    databaseName: acjm
-    user: acjm
-    plan: basic-256mb
-    region: frankfurt
+# Blueprint Render — offre gratuite, base de données PostgreSQL hébergée chez Aiven.
+#
+# Avant de l'utiliser : créez une base PostgreSQL gratuite sur Aiven et copiez son « Service URI »
+# (postgres://avnadmin:…@…aivencloud.com:…/defaultdb?sslmode=require).
+# Render demandera à la création : DATABASE_URL (l'URI Aiven), ACJM_ADMIN_EMAIL, ACJM_ADMIN_PASSWORD.
+#
+# Limites de l'offre gratuite (test / démonstration) :
+#  - l'API s'endort après 15 min sans visite (premier chargement ≈ 1 min) ;
+#  - pas de disque persistant : les médias téléversés sont perdus à chaque redémarrage.
+# Pour la production : passez acjm-api en « starter » et décommentez le bloc « disk ».
 
 services:
   - type: web
@@ -13,22 +15,22 @@ services:
     runtime: docker
     rootDir: backend
     dockerfilePath: ./Dockerfile
-    plan: starter
+    plan: free
     region: frankfurt
     healthCheckPath: /actuator/health
-    disk:
-      name: acjm-uploads
-      mountPath: /var/data/uploads
-      sizeGB: 5
+    # disk:                      # offre payante uniquement
+    #   name: acjm-uploads
+    #   mountPath: /var/data/uploads
+    #   sizeGB: 5
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: acjm-db
-          property: connectionString
+        sync: false
       - key: ACJM_JWT_SECRET
         generateValue: true
       - key: STORAGE_DIR
         value: /var/data/uploads
+      - key: DB_POOL_SIZE
+        value: "3"
       - key: ACJM_DEMO_DATA
         value: "false"
       - key: API_DOCS_ENABLED
@@ -39,11 +41,11 @@ services:
         sync: false
       - key: ACJM_ADMIN_NAME
         value: Administrateur ACJM
-      # URL publique du site (ex. https://acjm-web.onrender.com ou le domaine définitif)
+      # À adapter si Render attribue une autre adresse au site (ou après ajout d'un domaine personnalisé)
       - key: PUBLIC_SITE_URL
-        sync: false
+        value: https://acjm-web.onrender.com
       - key: CORS_ALLOWED_ORIGINS
-        sync: false
+        value: https://acjm-web.onrender.com,https://acjm-web-*.onrender.com
 
   - type: web
     name: acjm-web
@@ -54,9 +56,9 @@ services:
       printf 'window.ACJM_CONFIG = { apiUrl: "%s" };\n' "$ACJM_API_URL" > dist/acjm-web/browser/config.js
     staticPublishPath: dist/acjm-web/browser
     envVars:
-      # URL publique de l'API (ex. https://acjm-api.onrender.com)
+      # À adapter si Render attribue une autre adresse à l'API
       - key: ACJM_API_URL
-        sync: false
+        value: https://acjm-api.onrender.com
     headers:
       - path: /*
         name: X-Content-Type-Options
