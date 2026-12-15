@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, HostListener, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, HostListener, afterNextRender, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { ScrollReveal } from '../core/scroll-reveal';
 import { SettingsService } from '../core/settings.service';
 import { Icon } from '../shared/icon';
 
@@ -48,6 +49,10 @@ export class PublicLayout {
   constructor() {
     this.settings.load();
     this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => this.menuOpen.set(false));
+    const host = inject(ElementRef<HTMLElement>).nativeElement;
+    const reveal = inject(ScrollReveal);
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => reveal.start(host, destroyRef));
   }
 
   @HostListener('window:scroll')

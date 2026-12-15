@@ -1,0 +1,44 @@
+/* =====================================================================
+   ACJM — Animations et fluidité
+   Respect de « réduire les animations » (préférence système d'accessibilité).
+   ===================================================================== */
+
+html { -webkit-tap-highlight-color: transparent; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+
+  /* Apparition au défilement (classes posées par ScrollReveal) */
+  .rv { opacity: 0; transform: translateY(22px); }
+  .rv.rv-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.6s var(--ease) var(--rv-delay, 0ms), transform 0.6s var(--ease) var(--rv-delay, 0ms);
+  }
+
+  /* Transition entre les pages (View Transitions API) */
+  ::view-transition-old(root) { animation: vt-out 0.16s ease-in both; }
+  ::view-transition-new(root) { animation: vt-in 0.32s var(--ease) both; }
+  @keyframes vt-out { to { opacity: 0; } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(10px); } }
+
+  /* Retour tactile : léger enfoncement au toucher */
+  @media (hover: none) {
+    .btn, .card--hover, .mission-card, .event, .keyfact, .gallery-item, .partners-strip__item, .link-arrow {
+      transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease), background 0.2s, color 0.2s;
+    }
+    .btn:active, .card--hover:active, .mission-card:active, .event:active, .gallery-item:active { transform: scale(0.975); }
+    /* pas d'effet « survol » collant sur écran tactile */
+    .card--hover:hover, .mission-card:hover, .event:hover { transform: none; }
+  }
+
+  /* Entrée du héros de l'accueil */
+  .hero__title, .hero__text, .hero__actions, .eyebrow--light { animation: rise 0.7s var(--ease) both; }
+  .hero__text { animation-delay: 0.08s; }
+  .hero__actions { animation-delay: 0.16s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

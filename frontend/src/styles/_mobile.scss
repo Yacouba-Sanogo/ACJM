@@ -1,0 +1,155 @@
+/* =====================================================================
+   ACJM — Adaptation téléphone (≤ 640 px)
+   Blocs plus compacts, cartes horizontales, carrousels à faire glisser.
+   ===================================================================== */
+
+@media (max-width: 640px) {
+  :root { --gutter: 1rem; }
+
+  h1 { font-size: 1.85rem; }
+  h2 { font-size: 1.45rem; }
+  h3 { font-size: 1.05rem; }
+  .lead { font-size: 1rem; }
+
+  .section { padding: 2.5rem 0; }
+  .section--tight { padding: 2rem 0; }
+  .section__head { margin-bottom: 1.25rem; gap: 0.75rem; p { font-size: 0.95rem; } }
+  .section__head .btn { min-height: 42px; padding-inline: 1rem; font-size: 0.9rem; }
+  .eyebrow { font-size: 0.72rem; }
+
+  /* ---------- Héros de l'accueil ---------- */
+  .hero { padding: 2rem 0 3.5rem; }
+  .hero__inner { gap: 1.25rem; }
+  .hero__title { font-size: 1.95rem; }
+  .hero__text { font-size: 1rem; }
+  .hero__actions {
+    margin-top: 1.25rem;
+    gap: 0.6rem;
+    .btn { flex: 1 1 auto; justify-content: center; min-height: 48px; padding-inline: 1rem; font-size: 0.95rem; }
+  }
+  .hero__visual { min-height: 0; }
+  .hero__emblem { display: none; } // le logo figure déjà dans l'en-tête
+  .hero__photo { aspect-ratio: 16 / 10; border-radius: 20px; border-width: 3px; }
+  .hero__visual:not(:has(.hero__photo)) { display: none; }
+  .hero__wave { height: 32px; }
+
+  /* ---------- Chiffres clés : grille 2 × 2 ---------- */
+  .keyfacts { margin-top: -2rem; grid-template-columns: 1fr 1fr; border-radius: 18px; }
+  .keyfact {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem 0.9rem;
+    & + & { border-top: 0; border-left: 0; }
+    &:nth-child(even) { border-left: 1px solid var(--border); }
+    &:nth-child(n + 3) { border-top: 1px solid var(--border); }
+    strong { font-size: 0.95rem; }
+    p { font-size: 0.8rem; line-height: 1.4; }
+  }
+  .keyfact__icon { width: 40px; height: 40px; border-radius: 12px; svg { width: 20px; height: 20px; } }
+
+  /* ---------- À propos (accueil) ---------- */
+  .about-visual { gap: 0.75rem; }
+  .about-visual__card { padding: 1.1rem; border-radius: 18px; h3 { margin-top: 0.5rem; } }
+  .about-visual__year { font-size: 1.9rem; }
+  .values-list { margin: 1rem 0; li { font-size: 0.8rem; padding: 0.3rem 0.65rem; } }
+
+  /* ---------- Missions : 2 colonnes compactes ---------- */
+  .missions-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .mission-card {
+    padding: 1rem 0.9rem;
+    border-radius: 16px;
+    h3 { font-size: 0.98rem; margin: 0.65rem 0 0.3rem; }
+    p {
+      font-size: 0.82rem;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+  .mission-card__icon { width: 42px; height: 42px; border-radius: 12px; svg { width: 22px; height: 22px; } }
+  .mission-row { gap: 1rem; }
+  .mission-row__visual { aspect-ratio: 16 / 7; }
+
+  /* ---------- Cartes : format horizontal compact ---------- */
+  .card { flex-direction: row; border-radius: 16px; }
+  .card__media { flex: none; width: 116px; app-cover { --cover-ratio: auto; height: 100%; min-height: 128px; } }
+  .card__body { padding: 0.85rem 0.95rem; gap: 0.35rem; }
+  .card__title { font-size: 1rem; line-height: 1.3; }
+  .card__text { font-size: 0.85rem; -webkit-line-clamp: 2; }
+  .card__kicker { font-size: 0.75rem; gap: 0.5rem; .chip { font-size: 0.7rem; padding: 0.15rem 0.5rem; } }
+  .card__meta { font-size: 0.78rem; }
+  .card .link-arrow { font-size: 0.85rem; }
+  .chip--floating { top: 0.45rem; left: 0.45rem; font-size: 0.64rem; padding: 0.12rem 0.45rem; }
+  .cover-placeholder__icon { width: 46px; height: 46px; svg { width: 22px; height: 22px; } }
+
+  /* ---------- Carrousels (accueil) : on fait glisser du doigt ---------- */
+  .rail {
+    display: flex;
+    gap: 0.85rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0.25rem var(--gutter) 1rem;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+    > * { flex: 0 0 80%; scroll-snap-align: start; min-width: 0; }
+    .card { flex-direction: column; height: 100%; }
+    .card__media { width: auto; app-cover { --cover-ratio: 16 / 9; height: auto; min-height: 0; } }
+    .card__body { padding: 0.9rem 1rem 1rem; }
+  }
+
+  /* ---------- Agenda ---------- */
+  .event { gap: 0.85rem; padding: 0.85rem; border-radius: 16px; }
+  .event__date { width: 58px; padding: 0.45rem 0; }
+  .event__day { font-size: 1.4rem; }
+  .event__title { font-size: 0.98rem; }
+  .event__text { font-size: 0.85rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* ---------- Appel à l'action ---------- */
+  .cta-band { padding: 2rem 0; h2 { font-size: 1.35rem; } p { font-size: 0.93rem; } }
+  .cta-band__inner { gap: 1.1rem; }
+  .cta-band__actions { width: 100%; .btn { flex: 1 1 auto; justify-content: center; min-height: 48px; padding-inline: 1rem; } }
+
+  /* ---------- En-tête des pages intérieures ---------- */
+  .page-hero__inner { padding-block: 1.75rem 1.5rem; h1 { font-size: 1.7rem; } }
+  .page-hero__subtitle { font-size: 0.95rem; }
+
+  /* ---------- Filtres : une seule ligne qui défile ---------- */
+  .tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+  .tab { flex: none; white-space: nowrap; padding: 0.45rem 0.9rem; font-size: 0.85rem; }
+  .toolbar { gap: 0.75rem; }
+
+  /* ---------- Blocs de contenu ---------- */
+  .value-card, .info-card { padding: 1.25rem; border-radius: 18px; }
+  .value-card h3, .info-card h3 { font-size: 1.1rem; }
+  .value-card p { font-size: 0.95rem; }
+  .form-card { padding: 1.25rem 1rem; border-radius: 18px; }
+  .form-card h2 { font-size: 1.35rem; }
+  .form-card .btn[type='submit'] { width: 100%; justify-content: center; min-height: 50px; }
+  .prose { font-size: 1rem; }
+
+  /* ---------- Formulaires ---------- */
+  .input, .select, .textarea { font-size: 16px; } // évite le zoom automatique sur iPhone
+
+  /* ---------- Galerie ---------- */
+  .gallery-grid { grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+
+  /* ---------- Pied de page ---------- */
+  .footer__grid { grid-template-columns: 1fr 1fr; gap: 1.75rem 1.25rem; padding-block: 2.25rem 1.5rem; }
+  .footer__brand, .footer__grid > :last-child { grid-column: 1 / -1; }
+  .footer__brand img { width: 56px; height: 56px; }
+  .footer__title { font-size: 0.8rem; margin-bottom: 0.6rem; }
+  .footer__links { gap: 0.45rem; }
+  .footer__bottom-inner { flex-direction: column; gap: 0.5rem; }
+}

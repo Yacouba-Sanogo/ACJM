@@ -7,13 +7,15 @@
   position: relative;
   color: #fff;
   overflow: hidden;
-  background: linear-gradient(125deg, var(--green-900) 0%, var(--green-dark) 40%, var(--green) 100%);
+  background: var(--green-dark);
   padding: clamp(3.5rem, 7vw, 6rem) 0 clamp(5rem, 9vw, 7.5rem);
 }
 
 .hero__bg { position: absolute; inset: 0; pointer-events: none; }
 
+/* Halos lumineux supprimés : rendu plus net, sans dégradés */
 .hero__orb {
+  display: none;
   position: absolute;
   border-radius: 50%;
   filter: blur(10px);
@@ -211,8 +213,7 @@
 .about-visual__card--main {
   grid-column: 1 / -1;
   color: #fff;
-  background: radial-gradient(500px 200px at 100% 0%, rgba(245, 208, 0, 0.25), transparent 60%),
-    linear-gradient(135deg, var(--green-dark), var(--green));
+  background: var(--green-dark);
   box-shadow: var(--shadow);
   h3 { color: #fff; margin: 0.8rem 0 0.4rem; }
   app-icon { color: var(--yellow); }
@@ -281,9 +282,7 @@
   position: relative;
   color: #fff;
   padding: clamp(2.5rem, 5vw, 3.5rem) 0;
-  background: radial-gradient(800px 300px at 0% 100%, rgba(214, 40, 40, 0.28), transparent 60%),
-    radial-gradient(800px 300px at 100% 0%, rgba(245, 208, 0, 0.25), transparent 60%),
-    linear-gradient(120deg, var(--green-900), var(--green-dark));
+  background: var(--green-900);
   overflow: hidden;
   h2 { color: #fff; margin-bottom: 0.3em; }
   p { color: rgba(255, 255, 255, 0.85); margin: 0; max-width: 40rem; }
@@ -474,10 +473,10 @@
     background-size: 18px 18px;
   }
 }
-.mission-row__visual--0 { background: linear-gradient(135deg, var(--green-dark), var(--green)); }
-.mission-row__visual--1 { background: linear-gradient(135deg, #c9a800, var(--yellow)); color: var(--green-900); }
-.mission-row__visual--2 { background: linear-gradient(135deg, #a51d1d, var(--red)); }
-.mission-row__visual--3 { background: linear-gradient(135deg, var(--green-900), var(--green-600)); }
+.mission-row__visual--0 { background: var(--green); }
+.mission-row__visual--1 { background: var(--yellow); color: var(--green-900); }
+.mission-row__visual--2 { background: var(--red); }
+.mission-row__visual--3 { background: var(--green-900); }
 
 .mission-row__num {
   position: absolute;
@@ -537,7 +536,7 @@
 }
 .info-card--green {
   color: #fff;
-  background: linear-gradient(135deg, var(--green-dark), var(--green));
+  background: var(--green-dark);
   border: 0;
   .info-card__title { color: #fff; }
   p { color: rgba(255, 255, 255, 0.85); }

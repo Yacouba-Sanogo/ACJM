@@ -119,7 +119,7 @@
       <p>Quatre domaines d'action complémentaires pour accompagner durablement la jeunesse.</p>
     </div>
     @if (data(); as d) {
-      <div class="grid grid--4">
+      <div class="grid grid--4 missions-grid">
         @for (m of d.missions; track m.id; let i = $index) {
           <article class="mission-card" [class]="'mission-card mission-card--' + (i % 4)">
             <span class="mission-card__icon"><app-icon [name]="m.icon || 'heart'" [size]="28" /></span>
@@ -152,7 +152,7 @@
       </app-empty-state>
     } @else if (data(); as d) {
       @if (d.projects.length) {
-        <div class="grid grid--4">
+        <div class="grid grid--4 rail">
           @for (p of d.projects; track p.id) {
             <app-project-card [project]="p" />
           }
@@ -193,7 +193,7 @@
       </div>
       @if (data(); as d) {
         @if (d.articles.length) {
-          <div class="grid grid--2-tight">
+          <div class="grid grid--2-tight rail">
             @for (a of d.articles.slice(0, 2); track a.id) {
               <app-article-card [article]="a" />
             }
