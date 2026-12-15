@@ -47,7 +47,7 @@ interface Item {
               <strong>{{ auth.user()?.fullName }}</strong>
               <small>{{ auth.isAdmin() ? 'Administrateur' : 'Éditeur' }}</small>
             </div>
-            <button type="button" class="btn btn--ghost btn--sm" (click)="auth.logout()"><app-icon name="logout" [size]="16" /> Déconnexion</button>
+            <button type="button" class="btn btn--ghost btn--sm" (click)="auth.logout(true, true)"><app-icon name="logout" [size]="16" /> Déconnexion</button>
           </div>
         </header>
         <main class="admin__content" id="contenu">

@@ -28,7 +28,8 @@ spring:
 
 server:
   port: ${PORT:8080}
-  forward-headers-strategy: framework
+  # Les en-têtes X-Forwarded-* ne sont pas appliqués aveuglément (falsifiables) : voir ClientIp.
+  forward-headers-strategy: none
   compression:
     enabled: true
     mime-types: application/json,application/xml,text/plain
@@ -58,7 +59,14 @@ acjm:
   public-site-url: ${PUBLIC_SITE_URL:http://localhost:4200}
   security:
     jwt-secret: ${ACJM_JWT_SECRET:}
-    jwt-expiration-minutes: ${ACJM_JWT_EXPIRATION_MINUTES:480}
+    jwt-expiration-minutes: ${ACJM_JWT_EXPIRATION_MINUTES:240}
+    # Clé de chiffrement des secrets 2FA (32 caractères min.) ; à défaut, dérivée de ACJM_JWT_SECRET
+    data-key: ${ACJM_DATA_KEY:}
+    # Adresse IP réelle : en-tête réécrit par le CDN (ex. CF-Connecting-IP), sinon N-ième entrée
+    # de X-Forwarded-For en partant de la droite (1 = ajoutée par le proxy d'hébergement), 0 = connexion TCP
+    client-ip-header: ${CLIENT_IP_HEADER:}
+    trusted-proxy-hops: ${TRUSTED_PROXY_HOPS:0}
+    hsts: ${HSTS_ENABLED:true}
     login-max-attempts: 5
     login-lock-minutes: 15
     public-form-max-per-window: 5
@@ -80,3 +88,6 @@ acjm:
 logging:
   level:
     org.acjm: INFO
+  pattern:
+    # Les retours à la ligne des messages sont neutralisés (protection contre l'injection de journaux)
+    console: "%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} %5p [%t] %logger{36} : %replace(%m){'[\\r\\n]+', ' '}%n%wEx"

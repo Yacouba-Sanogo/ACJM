@@ -1,7 +1,9 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { ApiService } from './api.service';
+import { API_URL } from './config';
 import { LoginResponse, RoleName, User } from './models';
 
 const STORAGE_KEY = 'acjm.session';
@@ -20,6 +22,7 @@ interface Session {
 export class AuthService {
   private readonly api = inject(ApiService);
   private readonly router = inject(Router);
+  private readonly http = inject(HttpClient);
   private readonly session = signal<Session | null>(this.restore());
 
   readonly user = computed(() => this.session()?.user ?? null);
@@ -40,14 +43,19 @@ export class AuthService {
     return this.session()?.user.roles.includes(role) ?? false;
   }
 
-  login(email: string, password: string): Observable<LoginResponse> {
-    return this.api.post<LoginResponse>('/auth/login', { email, password }).pipe(
-      tap((res) => {
-        const s: Session = { token: res.token, expiresAt: res.expiresAt, user: res.user };
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(s));
-        this.session.set(s);
-      }),
-    );
+  login(email: string, password: string, totpCode?: string): Observable<LoginResponse> {
+    const body = totpCode ? { email, password, totpCode } : { email, password };
+    return this.api.post<LoginResponse>('/auth/login', body).pipe(tap((res) => this.applySession(res)));
+  }
+
+  /**
+   * Enregistre une nouvelle session. Le serveur remet un nouveau jeton après chaque changement sensible
+   * (mot de passe, double authentification) : les jetons précédents sont révoqués.
+   */
+  applySession(res: LoginResponse): void {
+    const s: Session = { token: res.token, expiresAt: res.expiresAt, user: res.user };
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    this.session.set(s);
   }
 
   refreshUser(): void {
@@ -62,7 +70,16 @@ export class AuthService {
     });
   }
 
-  logout(redirect = true): void {
+  /**
+   * Déconnexion. Avec {@code revoke}, le serveur invalide aussi tous les jetons du compte
+   * (un jeton dérobé devient inutilisable).
+   */
+  logout(redirect = true, revoke = false): void {
+    const token = revoke ? this.token() : null;
+    if (token) {
+      this.http.post<void>(`${API_URL}/api/v1/auth/logout`, {}, { headers: { Authorization: `Bearer ${token}` } })
+        .subscribe({ error: () => undefined });
+    }
     this.clear();
     if (redirect) this.router.navigate(['/admin/connexion']);
   }

@@ -35,7 +35,7 @@ class ApiIntegrationTest {
 
     @BeforeEach
     void login() throws Exception {
-        adminToken = token("admin@test.ml", "AdminPass2026!", "10.0.0.1");
+        adminToken = token("admin@test.ml", "Baobab-Vert-2026!", "10.0.0.1");
     }
 
     private String token(String email, String password, String ip) throws Exception {
@@ -83,16 +83,16 @@ class ApiIntegrationTest {
         }
         mvc.perform(post("/api/v1/auth/login").with(r -> { r.setRemoteAddr("10.9.9.9"); return r; })
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"admin@test.ml\",\"password\":\"AdminPass2026!\"}"))
+                        .content("{\"email\":\"admin@test.ml\",\"password\":\"Baobab-Vert-2026!\"}"))
                 .andExpect(status().isTooManyRequests());
     }
 
     @Test
     void d_editorCannotManageUsersOrMemberships() throws Exception {
         mvc.perform(auth(post("/api/v1/admin/users"), adminToken)
-                        .content("{\"fullName\":\"Awa Rédactrice\",\"email\":\"redac@test.ml\",\"password\":\"Redaction2026!\",\"roles\":[\"EDITOR\"]}"))
+                        .content("{\"fullName\":\"Awa Rédactrice\",\"email\":\"redac@test.ml\",\"password\":\"Plume&Encre-2026\",\"roles\":[\"EDITOR\"]}"))
                 .andExpect(status().isCreated());
-        String editor = token("redac@test.ml", "Redaction2026!", "10.0.0.2");
+        String editor = token("redac@test.ml", "Plume&Encre-2026", "10.0.0.2");
         mvc.perform(auth(get("/api/v1/admin/users"), editor)).andExpect(status().isForbidden());
         mvc.perform(auth(get("/api/v1/admin/membership-requests"), editor)).andExpect(status().isForbidden());
         mvc.perform(auth(get("/api/v1/admin/dashboard"), editor)).andExpect(status().isOk())

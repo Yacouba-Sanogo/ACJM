@@ -51,7 +51,7 @@ import { AdminHeader } from '../shared/admin-header';
                         <span class="badge" [class.badge--green]="r === 'ADMIN'" [class.badge--blue]="r === 'EDITOR'">{{ r === 'ADMIN' ? 'Administrateur' : 'Éditeur' }}</span>
                       }
                     </td>
-                    <td>@if (u.active) { <span class="badge badge--green">Actif</span> } @else { <span class="badge badge--gray">Désactivé</span> }</td>
+                    <td>@if (u.active) { <span class="badge badge--green">Actif</span> } @else { <span class="badge badge--gray">Désactivé</span> } @if (u.twoFactorEnabled) { <span class="badge badge--blue" title="Double authentification activée">2FA</span> }</td>
                     <td class="hide-sm">{{ u.lastLoginAt ? (u.lastLoginAt | date: 'd MMM y, HH:mm') : 'Jamais' }}</td>
                     <td class="table__actions">
                       <button type="button" class="icon-btn" title="Modifier" aria-label="Modifier" (click)="edit(u)"><app-icon name="edit" [size]="16" /></button>
@@ -99,11 +99,14 @@ import { AdminHeader } from '../shared/admin-header';
           <div class="field">
             <label for="u-pass">{{ editing() ? 'Nouveau mot de passe (laisser vide pour conserver)' : 'Mot de passe initial' }}@if (!editing()) {<span class="req">*</span>}</label>
             <input id="u-pass" class="input" type="password" formControlName="password" autocomplete="new-password" />
-            <span class="field__hint">10 caractères minimum. Communiquez-le de façon sécurisée et demandez sa modification à la première connexion.</span>
+            <span class="field__hint">12 caractères minimum, au moins 3 types de caractères (minuscules, majuscules, chiffres, symboles). Communiquez-le de façon sécurisée et demandez sa modification à la première connexion.</span>
             @if (err('password'); as e) { <span class="field__error">{{ e }}</span> }
           </div>
-          @if (editing()) {
+          @if (editing(); as ed) {
             <label class="checkbox"><input type="checkbox" formControlName="active" /> <span>Compte actif</span></label>
+            @if (ed.twoFactorEnabled) {
+              <label class="checkbox"><input type="checkbox" formControlName="resetTwoFactor" /> <span>Réinitialiser la double authentification (téléphone perdu)</span></label>
+            }
           }
         </div>
         <div class="modal__actions">
@@ -130,8 +133,9 @@ export class UsersAdminPage implements OnInit {
     fullName: ['', [Validators.required, Validators.maxLength(150)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(190)]],
     role: ['EDITOR' as RoleName],
-    password: ['', [Validators.minLength(10), Validators.maxLength(100)]],
+    password: ['', [Validators.minLength(12), Validators.maxLength(72)]],
     active: [true],
+    resetTwoFactor: [false],
   });
 
   ngOnInit(): void { this.load(0); }
@@ -151,9 +155,9 @@ export class UsersAdminPage implements OnInit {
 
   edit(u: User | null): void {
     this.editing.set(u);
-    this.form.reset({ fullName: u?.fullName ?? '', email: u?.email ?? '', role: u?.roles.includes('ADMIN') ? 'ADMIN' : 'EDITOR', password: '', active: u?.active ?? true });
+    this.form.reset({ fullName: u?.fullName ?? '', email: u?.email ?? '', role: u?.roles.includes('ADMIN') ? 'ADMIN' : 'EDITOR', password: '', active: u?.active ?? true, resetTwoFactor: false });
     const pass = this.form.controls.password;
-    pass.setValidators(u ? [Validators.minLength(10), Validators.maxLength(100)] : [Validators.required, Validators.minLength(10), Validators.maxLength(100)]);
+    pass.setValidators(u ? [Validators.minLength(12), Validators.maxLength(72)] : [Validators.required, Validators.minLength(12), Validators.maxLength(72)]);
     pass.updateValueAndValidity();
     this.open.set(true);
   }
@@ -164,7 +168,7 @@ export class UsersAdminPage implements OnInit {
     const v = this.form.getRawValue();
     const u = this.editing();
     const req = u
-      ? this.api.put<User>(`/admin/users/${u.id}`, { fullName: v.fullName, roles: [v.role], active: v.active, password: v.password || null })
+      ? this.api.put<User>(`/admin/users/${u.id}`, { fullName: v.fullName, roles: [v.role], active: v.active, password: v.password || null, resetTwoFactor: v.resetTwoFactor })
       : this.api.post<User>('/admin/users', { fullName: v.fullName, email: v.email, roles: [v.role], password: v.password });
     req.subscribe({
       next: () => { this.saving.set(false); this.open.set(false); this.toast.success('Utilisateur enregistré.'); this.load(this.page()?.page ?? 0); },

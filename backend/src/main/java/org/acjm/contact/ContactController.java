@@ -3,7 +3,6 @@ package org.acjm.contact;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import org.acjm.common.ClientIp;
 import org.acjm.common.PageResponse;
 import org.acjm.common.PublicFormGuard;
 import org.acjm.contact.ContactService.*;
@@ -29,7 +28,7 @@ public class ContactController {
     @PostMapping("/api/v1/contact-messages")
     @ResponseStatus(HttpStatus.CREATED)
     public ContactReceipt submit(@Valid @RequestBody ContactRequest req, HttpServletRequest http) {
-        if (guard.check("contact", ClientIp.of(http), req.website())) return ContactService.fakeReceipt();
+        if (guard.check("contact", http, req.website())) return ContactService.fakeReceipt();
         return service.submit(req);
     }
 

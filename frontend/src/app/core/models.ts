@@ -191,6 +191,13 @@ export interface User {
   roles: RoleName[];
   lastLoginAt?: string | null;
   createdAt: string;
+  twoFactorEnabled?: boolean;
+  passwordChangedAt?: string | null;
+}
+
+export interface TwoFactorSetup {
+  secret: string;
+  otpauthUri: string;
 }
 
 export interface LoginResponse {

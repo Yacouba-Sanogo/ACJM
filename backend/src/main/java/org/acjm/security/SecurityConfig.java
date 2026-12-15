@@ -1,6 +1,7 @@
 package org.acjm.security;
 
 import org.acjm.common.ApiError;
+import org.acjm.config.AcjmProperties;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -27,7 +28,9 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter, ObjectMapper mapper) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter, ObjectMapper mapper,
+                                                   AcjmProperties props) throws Exception {
+        boolean hsts = props.security().hsts();
         http
             .csrf(AbstractHttpConfigurer::disable) // API stateless par jeton Bearer : pas de cookie de session
             .cors(Customizer.withDefaults())
@@ -35,7 +38,19 @@ public class SecurityConfig {
             .headers(h -> h
                 .contentTypeOptions(Customizer.withDefaults())
                 .frameOptions(f -> f.deny())
-                .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN)))
+                .referrerPolicy(r -> r.policy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                // HSTS écrit sans condition : derrière le proxy TLS de l'hébergeur la requête interne est en HTTP
+                .httpStrictTransportSecurity(hstsConfig -> hstsConfig.disable())
+                .addHeaderWriter((req, res) -> {
+                    if (hsts) res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+                    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()");
+                    res.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+                    String uri = req.getRequestURI();
+                    // l'API ne sert que du JSON et des fichiers : aucun script, aucune intégration en cadre
+                    if (!uri.startsWith("/swagger-ui") && !res.containsHeader("Content-Security-Policy")) {
+                        res.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+                    }
+                }))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/v1/public/**", "/sitemap.xml").permitAll()

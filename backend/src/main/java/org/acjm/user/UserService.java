@@ -63,6 +63,7 @@ public class UserService {
         User u = new User();
         u.setFullName(req.fullName().trim());
         u.setEmail(email);
+        PasswordPolicy.require("password", req.password(), email);
         u.setPasswordHash(encoder.encode(req.password()));
         u.setActive(true);
         u.setRoles(resolveRoles(req.roles()));
@@ -83,14 +84,22 @@ public class UserService {
         if (CurrentUser.require().id().equals(id) && !willBeActive) {
             throw ApiException.conflict("SELF_DEACTIVATION", "Vous ne pouvez pas désactiver votre propre compte");
         }
+        boolean passwordReset = req.password() != null && !req.password().isBlank();
+        if (passwordReset) PasswordPolicy.require("password", req.password(), u.getEmail());
+        Set<Role> newRoles = resolveRoles(req.roles());
+        boolean sensitive = !newRoles.equals(u.getRoles()) || willBeActive != u.isActive();
         u.setFullName(req.fullName().trim());
-        u.setRoles(resolveRoles(req.roles()));
+        u.setRoles(newRoles);
         u.setActive(willBeActive);
-        if (req.password() != null && !req.password().isBlank()) {
-            u.setPasswordHash(encoder.encode(req.password()));
+        if (passwordReset) {
+            u.changePasswordHash(encoder.encode(req.password()));
         }
-        audit.log("USER_UPDATED", "User", u.getId(),
-                "roles=" + req.roles() + ", active=" + willBeActive + (req.password() != null && !req.password().isBlank() ? ", passwordReset" : ""));
+        boolean twoFactorReset = Boolean.TRUE.equals(req.resetTwoFactor()) && u.isTotpEnabled();
+        if (twoFactorReset) AuthService.clearTwoFactor(u);
+        // tout changement de droits ferme les sessions ouvertes du compte concerné
+        if (sensitive || twoFactorReset) u.revokeTokens();
+        audit.log("USER_UPDATED", "User", u.getId(), "roles=" + req.roles() + ", active=" + willBeActive
+                + (passwordReset ? ", passwordReset" : "") + (twoFactorReset ? ", twoFactorReset" : ""));
         return UserDto.of(u);
     }
 
@@ -105,16 +114,6 @@ public class UserService {
         }
         users.delete(u);
         audit.log("USER_DELETED", "User", id, "email=" + u.getEmail());
-    }
-
-    @Transactional
-    public void changeOwnPassword(ChangePasswordRequest req) {
-        User u = find(CurrentUser.require().id());
-        if (!encoder.matches(req.currentPassword(), u.getPasswordHash())) {
-            throw ApiException.field("currentPassword", "Mot de passe actuel incorrect");
-        }
-        u.setPasswordHash(encoder.encode(req.newPassword()));
-        audit.log("PASSWORD_CHANGED", "User", u.getId(), null);
     }
 
     private User find(UUID id) {

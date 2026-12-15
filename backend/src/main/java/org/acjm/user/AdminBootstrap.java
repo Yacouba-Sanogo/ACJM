@@ -45,18 +45,20 @@ public class AdminBootstrap implements ApplicationRunner {
             log.warn("Aucun administrateur actif. Définissez ACJM_ADMIN_EMAIL et ACJM_ADMIN_PASSWORD pour créer le premier compte.");
             return;
         }
-        if (b.adminPassword().length() < 10) {
-            log.error("ACJM_ADMIN_PASSWORD doit contenir au moins 10 caractères : compte non créé.");
+        String email = b.adminEmail().trim().toLowerCase(Locale.ROOT);
+        var refused = PasswordPolicy.check(b.adminPassword(), email);
+        if (refused.isPresent()) {
+            log.error("ACJM_ADMIN_PASSWORD refusé ({}) : compte non créé.", refused.get());
             return;
         }
-        String email = b.adminEmail().trim().toLowerCase(Locale.ROOT);
         User admin = users.findByEmailIgnoreCase(email).orElseGet(User::new);
         admin.setEmail(email);
         admin.setFullName(b.adminName() == null || b.adminName().isBlank() ? "Administrateur ACJM" : b.adminName());
-        admin.setPasswordHash(encoder.encode(b.adminPassword()));
+        admin.changePasswordHash(encoder.encode(b.adminPassword()));
+        AuthService.clearTwoFactor(admin);
         admin.setActive(true);
         admin.setRoles(new java.util.HashSet<>(Set.of(roles.findByName(Role.ADMIN).orElseThrow())));
         users.save(admin);
-        log.info("Compte administrateur initial créé pour {}", email);
+        log.info("Compte administrateur initial créé pour {}. Retirez ACJM_ADMIN_PASSWORD des variables d'environnement.", email);
     }
 }

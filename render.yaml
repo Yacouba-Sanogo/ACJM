@@ -31,6 +31,12 @@ services:
         value: "false"
       - key: API_DOCS_ENABLED
         value: "false"
+      # Adresse IP réelle des visiteurs : entrée ajoutée par le proxy de Render dans X-Forwarded-For
+      # (voir docs/securite.md pour vérifier ce réglage après le déploiement)
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
+      - key: ACJM_DATA_KEY
+        generateValue: true
       - key: ACJM_ADMIN_EMAIL
         sync: false
       - key: ACJM_ADMIN_PASSWORD
@@ -55,13 +61,30 @@ services:
       # À adapter si Render attribue une autre adresse à l'API
       - key: ACJM_API_URL
         value: https://acjm-api.onrender.com
+    # En-têtes de sécurité du site. Si l'adresse de l'API change (domaine personnalisé), mettez à jour
+    # la directive Content-Security-Policy ci-dessous (img-src, media-src, connect-src).
     headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://acjm-api.onrender.com; media-src 'self' https://acjm-api.onrender.com; font-src 'self'; connect-src 'self' https://acjm-api.onrender.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'; worker-src 'self'; require-trusted-types-for 'script'; trusted-types angular angular#bundler 'allow-duplicates'; upgrade-insecure-requests"
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000; includeSubDomains
       - path: /*
         name: X-Content-Type-Options
         value: nosniff
       - path: /*
         name: X-Frame-Options
-        value: SAMEORIGIN
+        value: DENY
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: same-origin
       - path: /config.js
         name: Cache-Control
         value: no-store

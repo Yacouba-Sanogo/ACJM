@@ -30,12 +30,14 @@ public class JwtService {
         this.expirationMinutes = props.security().jwtExpirationMinutes();
     }
 
-    public String generate(UUID userId, String email, List<String> roles) {
+    public String generate(UUID userId, String email, List<String> roles, int tokenVersion) {
         Instant now = Instant.now();
         return Jwts.builder()
                 .subject(userId.toString())
                 .claim("email", email)
                 .claim("roles", roles)
+                .claim("ver", tokenVersion)
+                .id(UUID.randomUUID().toString())
                 .issuer("acjm-api")
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(now.plusSeconds(expirationMinutes * 60)))
@@ -49,8 +51,8 @@ public class JwtService {
 
     public Optional<Claims> parse(String token) {
         try {
-            return Optional.of(Jwts.parser().verifyWith(key).requireIssuer("acjm-api").build()
-                    .parseSignedClaims(token).getPayload());
+            return Optional.of(Jwts.parser().verifyWith(key).requireIssuer("acjm-api")
+                    .clockSkewSeconds(30).build().parseSignedClaims(token).getPayload());
         } catch (JwtException | IllegalArgumentException e) {
             return Optional.empty();
         }

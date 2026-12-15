@@ -1,0 +1,9 @@
+# Configuration du scan de secrets (CI). Les valeurs factices des tests ne sont pas des secrets réels.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Valeurs de test factices"
+paths = [
+  '''backend/src/test/''',
+]

@@ -14,7 +14,7 @@ Le projet comprend :
 | Interface | Angular 22 (composants autonomes, signaux), SCSS sur mesure |
 | API | Spring Boot 3.5 · Java 21 · API REST `/api/v1` · documentation OpenAPI |
 | Données | PostgreSQL 16 · migrations Flyway |
-| Sécurité | JWT, BCrypt, rôles ADMIN / EDITOR, limitation des tentatives, assainissement HTML |
+| Sécurité | JWT révocables, BCrypt, double authentification (TOTP), rôles ADMIN / EDITOR, anti-force brute, CSP stricte, assainissement HTML, purge RGPD |
 | Hébergement | Render (blueprint `render.yaml`) ou Docker Compose |
 
 ---
@@ -117,6 +117,7 @@ Les contenus de démonstration (`ACJM_DEMO_DATA`) ne doivent pas être activés 
 - [Déploiement Render + Aiven](docs/deploiement-render-aiven.md) : mise en ligne pas à pas ;
 - [Guide administrateur](docs/guide-administrateur.md) : utilisation du back-office au quotidien ;
 - [Architecture technique](docs/architecture.md) : structure du code, API, sécurité, données.
+- [Sécurité](docs/securite.md) : mesures en place et liste de contrôle à la mise en ligne.
 
 ## Structure du dépôt
 

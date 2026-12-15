@@ -3,7 +3,6 @@ package org.acjm.membership;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
-import org.acjm.common.ClientIp;
 import org.acjm.common.PageResponse;
 import org.acjm.common.PublicFormGuard;
 import org.acjm.common.References;
@@ -29,7 +28,7 @@ public class MembershipController {
     @PostMapping("/api/v1/membership-requests")
     @ResponseStatus(HttpStatus.CREATED)
     public Receipt submit(@Valid @RequestBody MembershipForm form, HttpServletRequest http) {
-        if (guard.check("membership", ClientIp.of(http), form.website())) {
+        if (guard.check("membership", http, form.website())) {
             return MembershipService.receipt(References.generate("ADH"));
         }
         return service.submit(form);

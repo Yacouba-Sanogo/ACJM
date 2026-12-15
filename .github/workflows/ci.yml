@@ -5,6 +5,10 @@ on:
     branches: ["**"]
   pull_request:
 
+# Droits minimaux pour le jeton du workflow
+permissions:
+  contents: read
+
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -33,5 +37,18 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
+      # Échec si une dépendance livrée aux visiteurs a une vulnérabilité connue de gravité élevée
+      - run: npm audit --omit=dev --audit-level=high
       - run: npx ng test --watch=false
       - run: npm run build
+
+  secrets:
+    # Détection de secrets (mots de passe, clés) commis par erreur dans l'historique Git
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Gitleaks
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --redact --no-banner

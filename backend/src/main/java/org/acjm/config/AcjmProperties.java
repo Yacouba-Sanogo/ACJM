@@ -12,7 +12,8 @@ public record AcjmProperties(
         String publicSiteUrl) {
 
     public record Security(String jwtSecret, long jwtExpirationMinutes, int loginMaxAttempts, int loginLockMinutes,
-                           int publicFormMaxPerWindow, int publicFormWindowMinutes) {}
+                           int publicFormMaxPerWindow, int publicFormWindowMinutes,
+                           String clientIpHeader, int trustedProxyHops, String dataKey, boolean hsts) {}
 
     public record Cors(List<String> allowedOrigins) {}
 

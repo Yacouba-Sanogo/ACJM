@@ -4,8 +4,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.acjm.common.ClientIp;
+import org.springframework.http.HttpStatus;
 import org.acjm.user.UserDtos.*;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,15 +15,17 @@ public class AuthController {
 
     private final AuthService authService;
     private final UserService userService;
+    private final ClientIp clientIp;
 
-    public AuthController(AuthService authService, UserService userService) {
+    public AuthController(AuthService authService, UserService userService, ClientIp clientIp) {
         this.authService = authService;
         this.userService = userService;
+        this.clientIp = clientIp;
     }
 
     @PostMapping("/login")
     public LoginResponse login(@Valid @RequestBody LoginRequest req, HttpServletRequest http) {
-        return authService.login(req.email(), req.password(), ClientIp.of(http));
+        return authService.login(req, clientIp.of(http));
     }
 
     @GetMapping("/me")
@@ -31,9 +33,29 @@ public class AuthController {
         return userService.me();
     }
 
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void logout() {
+        authService.logout();
+    }
+
     @PostMapping("/change-password")
-    public ResponseEntity<Void> changePassword(@Valid @RequestBody ChangePasswordRequest req) {
-        userService.changeOwnPassword(req);
-        return ResponseEntity.noContent().build();
+    public LoginResponse changePassword(@Valid @RequestBody ChangePasswordRequest req) {
+        return authService.changeOwnPassword(req);
+    }
+
+    @PostMapping("/2fa/setup")
+    public TwoFactorSetupResponse setupTwoFactor(@Valid @RequestBody TwoFactorSetupRequest req) {
+        return authService.setupTwoFactor(req);
+    }
+
+    @PostMapping("/2fa/enable")
+    public LoginResponse enableTwoFactor(@Valid @RequestBody TwoFactorCodeRequest req) {
+        return authService.enableTwoFactor(req);
+    }
+
+    @PostMapping("/2fa/disable")
+    public LoginResponse disableTwoFactor(@Valid @RequestBody TwoFactorDisableRequest req) {
+        return authService.disableTwoFactor(req);
     }
 }

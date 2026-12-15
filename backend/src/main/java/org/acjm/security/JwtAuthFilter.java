@@ -16,8 +16,8 @@ import java.io.IOException;
 import java.util.UUID;
 
 /**
- * Valide le jeton Bearer puis recharge l'utilisateur : un compte désactivé ou un rôle retiré
- * prend effet immédiatement, sans attendre l'expiration du jeton.
+ * Valide le jeton Bearer puis recharge l'utilisateur : un compte désactivé, un rôle retiré, un mot de passe
+ * changé ou une déconnexion prennent effet immédiatement (numéro de version du jeton), sans attendre son expiration.
  */
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
@@ -38,7 +38,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             jwtService.parse(header.substring(7)).ifPresent(claims -> {
                 try {
                     UUID id = UUID.fromString(claims.getSubject());
-                    userRepository.findWithRolesById(id).filter(User::isActive).ifPresent(user -> {
+                    Number ver = claims.get("ver", Number.class);
+                    userRepository.findWithRolesById(id)
+                            .filter(User::isActive)
+                            // jeton émis avant un changement de mot de passe, de rôle, de 2FA ou une déconnexion
+                            .filter(user -> ver != null && ver.intValue() == user.getTokenVersion())
+                            .ifPresent(user -> {
                         var authorities = user.getRoles().stream()
                                 .map(r -> new SimpleGrantedAuthority("ROLE_" + r.getName()))
                                 .toList();

@@ -839,3 +839,12 @@ ol.feed li { justify-content: flex-start; strong { display: inline; white-space:
     &:hover { color: var(--green); background: var(--green-50); }
   }
 }
+
+// ---------------------------------------------------------------- Double authentification
+.input--code { font-size: 1.35rem; letter-spacing: .4em; text-align: center; font-variant-numeric: tabular-nums; }
+.twofa { display: grid; gap: 1rem; }
+.twofa__qr { display: flex; gap: 1.25rem; align-items: center; flex-wrap: wrap; }
+.twofa__qr img { width: 176px; height: 176px; border-radius: 12px; border: 1px solid var(--border, #e3e7ea); background: #fff; padding: 6px; }
+.twofa__secret { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .95rem; word-break: break-all; background: #f4f6f7; padding: .5rem .75rem; border-radius: 8px; user-select: all; }
+.twofa ol { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
+.twofa .cluster { display: flex; gap: .75rem; flex-wrap: wrap; }

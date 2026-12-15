@@ -29,7 +29,7 @@ et que Render ait accès au dépôt GitHub `yacouba-sanogo/acjm`.
    |---|---|
    | `DATABASE_URL` | le **Service URI** Aiven copié à l'étape 1 |
    | `ACJM_ADMIN_EMAIL` | l'e-mail du premier administrateur |
-   | `ACJM_ADMIN_PASSWORD` | un mot de passe fort (12 caractères ou plus) |
+   | `ACJM_ADMIN_PASSWORD` | un mot de passe fort : 12 caractères ou plus, 3 types de caractères, sans l'identifiant (sinon le compte n'est pas créé) |
 4. Cliquez sur **Apply**. Le premier déploiement prend 5 à 10 minutes.
 
 ## Étape 3 — Vérifier les adresses
@@ -46,9 +46,11 @@ Contrôle : `https://<adresse-api>/actuator/health` doit afficher `{"status":"UP
 ## Étape 4 — Premiers pas
 
 1. Ouvrez `https://<adresse-du-site>/admin` et connectez-vous avec le compte de l'étape 2.
-2. **Mon profil** : changez le mot de passe.
+2. **Mon profil** : changez le mot de passe et **activez la double authentification**.
+   Supprimez ensuite `ACJM_ADMIN_PASSWORD` dans *Render → acjm-api → Environment*.
 3. **Paramètres** : saisissez les coordonnées officielles, les réseaux sociaux, l'image d'accueil.
 4. Créez les comptes des éditeurs dans **Utilisateurs**.
+5. Suivez la liste de contrôle de [docs/securite.md](securite.md) (adresse IP réelle, compte de secours, sauvegardes).
 
 ## Limites de l'offre gratuite
 

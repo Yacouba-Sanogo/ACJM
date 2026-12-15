@@ -16,5 +16,5 @@ acjm:
     directory: ${java.io.tmpdir}/acjm-test-uploads
   bootstrap:
     admin-email: admin@test.ml
-    admin-password: AdminPass2026!
+    admin-password: Baobab-Vert-2026!
     demo-data: false

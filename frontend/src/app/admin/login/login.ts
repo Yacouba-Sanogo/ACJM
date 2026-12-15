@@ -41,6 +41,14 @@ import { Icon } from '../../shared/icon';
               </div>
               @if (err('password'); as e) { <span class="field__error">{{ e }}</span> }
             </div>
+            @if (needsCode()) {
+              <div class="field">
+                <label for="l-code">Code de vérification</label>
+                <input id="l-code" class="input input--code" type="text" formControlName="totpCode" inputmode="numeric"
+                       autocomplete="one-time-code" maxlength="6" placeholder="123456" />
+                <span class="field__hint">Code à 6 chiffres affiché par votre application d'authentification.</span>
+              </div>
+            }
             <button type="submit" class="btn btn--primary btn--lg btn--block" [disabled]="loading()">
               @if (loading()) { Connexion… } @else { <app-icon name="lock" [size]="18" /> Se connecter }
             </button>
@@ -71,7 +79,9 @@ export class LoginPage {
   protected readonly form = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required]],
+    totpCode: ['', [Validators.pattern(/^\s*\d{6}\s*$/)]],
   });
+  protected readonly needsCode = signal(false);
 
   constructor() {
     inject(SeoService).set('Connexion');
@@ -88,15 +98,24 @@ export class LoginPage {
       return;
     }
     this.loading.set(true);
-    const { email, password } = this.form.getRawValue();
-    this.auth.login(email, password).subscribe({
+    const { email, password, totpCode } = this.form.getRawValue();
+    this.auth.login(email, password, this.needsCode() ? totpCode.trim() : undefined).subscribe({
       next: () => {
         const target = this.redirect();
         this.router.navigateByUrl(target && target.startsWith('/admin') ? target : '/admin');
       },
       error: (e) => {
         this.loading.set(false);
-        this.error.set(apiError(e).message);
+        const err = apiError(e);
+        if (err.code === 'TOTP_REQUIRED') {
+          // mot de passe correct : on demande le second facteur
+          this.needsCode.set(true);
+          this.error.set(null);
+          setTimeout(() => document.getElementById('l-code')?.focus());
+          return;
+        }
+        if (err.code === 'INVALID_TOTP') this.form.controls.totpCode.setValue('');
+        this.error.set(err.message);
       },
     });
   }
