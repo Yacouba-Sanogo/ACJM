@@ -7,7 +7,7 @@ COPY . .
 RUN npm run build
 
 # ---- Serveur web ----
-FROM nginx:1.27-alpine
+FROM nginx:1.29-alpine
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist/acjm-web/browser /usr/share/nginx/html
 # URL de l'API injectée au démarrage (vide = même domaine, via le proxy /api ci-dessous)
