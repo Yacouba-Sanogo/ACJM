@@ -1,0 +1,21 @@
+# Maintient l'API Render (offre gratuite) éveillée : Render l'endort après 15 min sans visite.
+# GitHub peut retarder les tâches planifiées de quelques minutes : un service de surveillance
+# externe (ex. UptimeRobot, toutes les 5 min) reste plus régulier. Inutile avec une offre payante.
+name: Keep-alive API
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Interroger /actuator/health
+        run: |
+          curl -fsS --retry 3 --retry-delay 20 --max-time 90 https://acjm-api.onrender.com/actuator/health
