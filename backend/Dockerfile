@@ -7,7 +7,7 @@ COPY src ./src
 RUN mvn -q -B package -DskipTests
 
 # ---- Exécution ----
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 RUN addgroup -S acjm && adduser -S acjm -G acjm \
     && mkdir -p /var/data/uploads && chown -R acjm:acjm /var/data
